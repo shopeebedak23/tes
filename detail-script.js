@@ -74,7 +74,8 @@ document.addEventListener('DOMContentLoaded', function() {
             '{Discover|Explore} the best %keyword% nail art to {instantly elevate|perfectly transform} your style.',
             'A %keyword% manicure works for {everyday wear|special occasions} and is easy to personalize.',
             'Pick {colors|finishes} that complement your %keyword% look and suit your skin tone.',
-            'Finish your %keyword% nails with a top coat so the design {lasts longer|stays glossy}.'
+            'Finish your %keyword% nails with a top coat so the design {lasts longer|stays glossy}.',
+            'Enjoy your %keyword% manicure and {refresh|update} it whenever you want a new look.'
         ].join('\n')];
 
         function capitalizeEachWord(str) {
@@ -104,7 +105,12 @@ document.addEventListener('DOMContentLoaded', function() {
             img.onerror = () => figure.remove();
             img.src = src;
             caption.textContent = altText;
-            figure.append(img, caption);
+            // Semua gambar bisa diklik menuju link dari link.txt
+            const link = document.createElement('a');
+            link.href = 'javascript:void(0)';
+            link.className = 'redome-link';
+            link.appendChild(img);
+            figure.append(link, caption);
             return figure;
         }
 
@@ -130,7 +136,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 const altText = `${capitalizeEachWord(term)} ${capitalizeEachWord(variant)}`;
                 const imageUrl = buildImageUrl(`${term} nail art ${variant}`, 600, 900);
 
-                detailBody.append(paragraph, createFigure(imageUrl, altText, true));
+                detailBody.append(paragraph);
+                // 4 paragraf pertama diberi gambar; paragraf penutup tanpa gambar
+                if (index < variants.length) {
+                    detailBody.append(createFigure(imageUrl, altText, true));
+                }
             });
         }
 
@@ -179,14 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // MODIFIKASI: Wrap gambar utama dengan class redome-link untuk trigger redirect
             if (detailImageContainer) {
-                const figure = createFigure(mainImageUrl, newTitle, false);
-                const link = document.createElement('a');
-                link.href = 'javascript:void(0)';
-                link.className = 'redome-link';
-                const img = figure.querySelector('img');
-                img.replaceWith(link);
-                link.appendChild(img);
-                detailImageContainer.replaceChildren(figure);
+                detailImageContainer.replaceChildren(createFigure(mainImageUrl, newTitle, false));
             }
 
             fetchDescriptionTemplate(term);
