@@ -110,7 +110,22 @@ document.addEventListener('DOMContentLoaded', function() {
             img.onerror = () => figure.remove();
             img.src = src;
             caption.textContent = altText;
-            figure.append(img, caption);
+            // Bingkai seukuran gambar agar tombol Pin menempel di sudut gambar
+            const frame = document.createElement('div');
+            frame.className = 'pin-frame';
+            const pin = document.createElement('a');
+            pin.className = 'pin-button';
+            pin.href = 'https://www.pinterest.com/pin/create/button/?' + new URLSearchParams({
+                url: window.location.href,
+                media: src,
+                description: altText
+            });
+            pin.target = '_blank';
+            pin.rel = 'noopener';
+            pin.setAttribute('aria-label', `Save ${altText} to Pinterest`);
+            pin.textContent = 'Pin it';
+            frame.append(img, pin);
+            figure.append(frame, caption);
             return figure;
         }
 
