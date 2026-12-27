@@ -169,6 +169,22 @@ article.main-article {
     color: #4A4341;
 }
 
+/* TOMBOL SPONSOR */
+.sponsor-box {
+    text-align: center;
+    margin: 2rem 0;
+}
+.sponsor-button {
+    display: inline-block;
+    padding: 14px 24px;
+    border-radius: 30px;
+    background-color: #9C5C7B;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+.sponsor-button:hover { background-color: #82486A; }
+
 /* LOADER */
 .loader {
     text-align: center;

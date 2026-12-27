@@ -78,6 +78,11 @@ document.addEventListener('DOMContentLoaded', function() {
             'Enjoy your %keyword% manicure and {refresh|update} it whenever you want a new look.'
         ].join('\n')];
 
+        // Keyword halaman ini tidak boleh muncul di related post
+        if (keyword) {
+            displayedKeywords.add(keyword.toLowerCase());
+        }
+
         function capitalizeEachWord(str) {
             if (!str) return '';
             return str.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
@@ -105,13 +110,21 @@ document.addEventListener('DOMContentLoaded', function() {
             img.onerror = () => figure.remove();
             img.src = src;
             caption.textContent = altText;
-            // Semua gambar bisa diklik menuju link dari link.txt
+            figure.append(img, caption);
+            return figure;
+        }
+
+        // Tombol berlabel jelas menuju link sponsor (link.txt)
+        function createSponsorButton() {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'sponsor-box';
             const link = document.createElement('a');
             link.href = 'javascript:void(0)';
-            link.className = 'redome-link';
-            link.appendChild(img);
-            figure.append(link, caption);
-            return figure;
+            link.rel = 'sponsored nofollow';
+            link.className = 'redome-link sponsor-button';
+            link.textContent = 'See More Nail Ideas (Sponsored)';
+            wrapper.appendChild(link);
+            return wrapper;
         }
 
         function renderArticle(term, templates) {
@@ -137,6 +150,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 const imageUrl = buildImageUrl(`${term} nail art ${variant}`, 600, 900);
 
                 detailBody.append(paragraph);
+                // Tombol sponsor di bawah paragraf 2 (sebelum gambarnya) dan setelah penutup
+                if (index === 1 || index === paragraphs.length - 1) {
+                    detailBody.append(createSponsorButton());
+                }
                 // 4 paragraf pertama diberi gambar; paragraf penutup tanpa gambar
                 if (index < variants.length) {
                     detailBody.append(createFigure(imageUrl, altText, true));
@@ -224,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const newRelatedTitle = generateSeoTitle(relatedTerm);
                         
                         // MODIFIKASI: Menggunakan class redome-link dan menampilkan teks dari txt (display:none dihapus)
-                        const card = `<article class="content-card"><a href="javascript:void(0)" class="redome-link"><img src="${imageUrl}" alt="${newRelatedTitle}" loading="lazy"><div class="content-card-body"><h3>${capitalizeEachWord(relatedTerm)}</h3></div></a></article>`;
+                        const card = `<article class="content-card"><a href="${detailUrl(relatedTerm)}"><img src="${imageUrl}" alt="${newRelatedTitle}" loading="lazy"><div class="content-card-body"><h3>${capitalizeEachWord(relatedTerm)}</h3></div></a></article>`;
                         
                         if(relatedPostsContainer) relatedPostsContainer.innerHTML += card;
                     });
@@ -234,6 +251,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     console.error('Failed fetching keyword.txt:', error);
                     checkSectionDisplay();
                 });
+        }
+
+        function detailUrl(term) {
+            const slug = term.trim().replace(/\s+/g, '-').toLowerCase();
+            return `detail.html?q=${encodeURIComponent(slug)}`;
         }
 
         function checkSectionDisplay() {
@@ -279,7 +301,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const newRelatedTitle = generateSeoTitle(cleanTerm);
                     
                     // MODIFIKASI: Menggunakan class redome-link dan menampilkan teks original dari bawaan API (cleanTerm)
-                    const card = `<article class="content-card"><a href="javascript:void(0)" class="redome-link"><img src="${imageUrl}" alt="${newRelatedTitle}" loading="lazy"><div class="content-card-body"><h3>${capitalizeEachWord(cleanTerm)}</h3></div></a></article>`;
+                    const card = `<article class="content-card"><a href="${detailUrl(cleanTerm)}"><img src="${imageUrl}" alt="${newRelatedTitle}" loading="lazy"><div class="content-card-body"><h3>${capitalizeEachWord(cleanTerm)}</h3></div></a></article>`;
                     
                     if(relatedPostsContainer) relatedPostsContainer.innerHTML += card;
                 });
