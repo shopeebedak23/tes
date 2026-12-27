@@ -69,18 +69,14 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const displayedKeywords = new Set();
 
-        // Dipakai jika deskripsi.txt gagal dimuat
-        const fallbackTemplates = [
+        // Dipakai jika deskripsi.txt gagal dimuat (satu artikel, satu paragraf per baris)
+        const fallbackTemplates = [[
             '{Discover|Explore} the best %keyword% nail art to {instantly elevate|perfectly transform} your style.',
             'A %keyword% manicure works for {everyday wear|special occasions} and is easy to personalize.',
             'Pick {colors|finishes} that complement your %keyword% look and suit your skin tone.',
             'Finish your %keyword% nails with a top coat so the design {lasts longer|stays glossy}.'
-        ];
+        ].join('\n')];
 
-        if (keyword) {
-            displayedKeywords.add(keyword.toLowerCase());
-        }
-        
         function capitalizeEachWord(str) {
             if (!str) return '';
             return str.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
@@ -112,26 +108,20 @@ document.addEventListener('DOMContentLoaded', function() {
             return figure;
         }
 
-        function shuffle(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const k = Math.floor(Math.random() * (i + 1));
-                [array[i], array[k]] = [array[k], array[i]];
-            }
-            return array;
-        }
-
         function renderArticle(term, templates) {
             if (!detailBody) return;
             const variants = ['design ideas', 'close up', 'short nails', 'inspiration'];
-            const picked = shuffle(templates.slice());
+            // Satu artikel dipilih acak; tiap baris adalah satu paragraf
+            const article = templates[Math.floor(Math.random() * templates.length)];
+            const paragraphs = article.split('\n')
+                // Hashtag dibuang agar paragraf artikel bersih
+                .map(line => line.replace(/#[\p{L}\p{N}_]+/gu, '').trim())
+                .filter(line => line.length > 0);
             detailBody.innerHTML = '';
 
-            variants.forEach((variant, index) => {
-                // Hashtag dibuang agar paragraf artikel bersih
-                const text = processSpintax(picked[index % picked.length])
-                    .replace(/#[\p{L}\p{N}_]+/gu, '')
-                    .replace(/\s+/g, ' ')
-                    .trim()
+            paragraphs.forEach((line, index) => {
+                const variant = variants[index % variants.length];
+                const text = processSpintax(line)
                     .replace(/%keyword%/g, `<strong>${capitalizeEachWord(term)}</strong>`);
 
                 const paragraph = document.createElement('p');
